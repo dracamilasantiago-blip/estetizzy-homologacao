@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Estetizzy IA | Homologação</title><style>body{font:16px system-ui;background:#edf4f0;color:#19483b;padding:24px}main{max-width:480px;margin:auto;background:white;border-radius:20px;padding:26px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px;font:inherit;border:1px solid #aebfb7;border-radius:8px}button{background:#14634d;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4f0;padding:16px}small{color:#596b64}</style><main><small>ESTETIZZY IA • HOMOLOGAÇÃO</small><h1>Autorização fictícia</h1><p>Start — R$ 147,00/mês. Somente ambiente de teste.</p><form id="f"><label>Public Key da aplicação fictícia<input id="k" required autocomplete="off"></label><label>E-mail de homologação<input id="e" required type="email" autocomplete="username"></label><label>Senha de homologação<input id="p" required type="password" autocomplete="current-password"></label><button id="b">Autorizar cartão fictício</button></form><pre id="r" role="status">Aguardando teste.</pre><small>Não informe cartão real, Access Token ou Client Secret. Autorização não significa pagamento confirmado.</small></main><script src="https://sdk.mercadopago.com/js/v2"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),base="https://ysgftrlqgoifrfjvrhax.supabase.co",pub="sb_publishable_si20IDWW_O2LUsnyzVwT4A_84c9krFo";
+const show=s=>{$("r").textContent=s};
+$("f").addEventListener("submit",async ev=>{
+ev.preventDefault();if(location.origin!=="https://dracamilasantiago-blip.github.io"){show("Abra a página HTTPS oficial.");return}
+const key=$("k").value.trim();if(!/^(APP_USR|TEST)-[A-Za-z0-9-]{15,100}$/.test(key)){show("Public Key inválida.");return}
+if(!confirm("Confirma a autorização exclusivamente fictícia?"))return;
+$("b").disabled=true;let etapa="login";
+try{
+show("Autenticando...");const login=await fetch(base+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify({email:$("e").value.trim(),password:$("p").value})});$("p").value="";
+const session=await login.json();if(!login.ok||!session.access_token)throw Error("HTTP "+login.status);
+etapa="tokenização";show("Gerando token fictício...");if(typeof MercadoPago!=="function")throw Error("SDK indisponível");
+const mp=new MercadoPago(key,{locale:"pt-BR"});const card=await mp.createCardToken({cardNumber:"5480832801033311",cardholderName:"APRO",cardExpirationMonth:"11",cardExpirationYear:"2030",securityCode:"123",identificationType:"CPF",identificationNumber:"12345678909"});
+if(!card||typeof card.id!=="string")throw Error("Token não retornado");
+etapa="autorização";show("Token gerado. Validando no servidor...");
+const res=await fetch(base+"/functions/v1/billing-test-authorize",{method:"POST",headers:{apikey:pub,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({confirmTest:true,cardToken:card.id})});const d=await res.json();show("HTTP "+res.status+"\n"+JSON.stringify({mode:d.mode,providerStatus:d.providerStatus,paymentConfirmed:d.paymentConfirmed,error:d.error,message:d.message,gatewayCode:d.gatewayCode},null,2));
+}catch(err){const codes=Array.isArray(err?.cause)?err.cause.map(x=>String(x.code||"")).filter(x=>/^[\w-]{1,60}$/.test(x)).join(", "):"";show("Falha na etapa: "+etapa+"\n"+(err instanceof Error?err.message:"Solicitação rejeitada")+(codes?"\nCódigo: "+codes:""))}finally{$("p").value="";$("b").disabled=false}
+});
+</script></html>
