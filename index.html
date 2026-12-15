@@ -1,7 +1,100 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Estetizzy IA | Homologação</title><style>body{font:16px system-ui;background:#edf4f0;color:#19483b;padding:24px}main{max-width:480px;margin:auto;background:white;border-radius:20px;padding:26px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px;font:inherit;border:1px solid #aebfb7;border-radius:8px}button{background:#14634d;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4f0;padding:16px}small{color:#596b64}</style><main><small>ESTETIZZY IA • HOMOLOGAÇÃO</small><h1>Autorização fictícia</h1><p>Start — R$ 147,00/mês. Somente ambiente de teste.</p><form id="f"><label>Public Key da aplicação fictícia<input id="k" required autocomplete="off"></label><label>E-mail de homologação<input id="e" required type="email" autocomplete="username"></label><label>Senha de homologação<input id="p" required type="password" autocomplete="current-password"></label><button id="b">Autorizar cartão fictício</button></form><pre id="r" role="status">Aguardando teste.</pre><small>Não informe cartão real, Access Token ou Client Secret. Autorização não significa pagamento confirmado.</small></main><script src="https://sdk.mercadopago.com/js/v2"></script><script>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Estetizzy IA | Homologação</title><style>body{font:16px system-ui;background:#edf4f0;color:#19483b;padding:24px}main{max-width:480px;margin:auto;background:white;border-radius:20px;padding:26px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px;font:inherit;border:1px solid #aebfb7;border-radius:8px}button{background:#14634d;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4f0;padding:16px}small{color:#596b64}
+body{margin:0;padding:clamp(10px,4vw,42px)}main{padding:clamp(17px,4vw,32px)}h1{font-size:1.65rem;margin:14px 0}p,small{line-height:1.5}button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}.pw{position:relative;margin:6px 0 16px}.pw input{padding-right:54px;margin:0}.eye{position:absolute;right:2px;top:2px;width:46px;height:calc(100% - 4px);background:white;color:#14634d;margin:0;padding:0;display:grid;place-items:center}.eye[aria-pressed=false] .slash{display:none}.link{color:#14634d;background:transparent;text-decoration:underline;padding:8px 0;margin:0 0 8px}#forgot{text-align:right;margin-top:-10px}pre{font:inherit}pre:empty{display:none}:focus-visible{outline:3px solid #b97e27;outline-offset:2px}
+</style><main><small>ESTETIZZY IA • HOMOLOGAÇÃO</small>
+<section id="login"><h1>Autorização fictícia</h1><p>Start — R$ 147,00/mês. Somente ambiente de teste.</p>
+<form id="f" method="post">
+<label>Public Key da aplicação fictícia<input id="k" required autocomplete="off"></label>
+<label>E-mail de homologação<input id="e" required type="email" autocomplete="username"></label>
+<label for="p">Senha de homologação</label><div class="pw"><input id="p" type="password" required autocomplete="current-password"><button class="eye" type="button" aria-controls="p" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
+<button type="button" class="link" id="forgot">Esqueci minha senha</button>
+<button id="b">Autorizar cartão fictício</button></form>
+<small>Use a conta da Estetizzy de homologação. Não informe cartão real, Access Token ou Client Secret. A autorização não confirma o pagamento.</small></section>
+<form hidden id="request" method="post"><h1>Recuperar senha</h1><p>Informe o e-mail da sua conta de homologação da Estetizzy. Abra o link recebido neste mesmo navegador e dispositivo.</p>
+<label>E-mail de homologação<input type="email" id="email" autocomplete="username" required></label>
+<button id="send">Enviar link de recuperação</button></form>
+<form hidden id="reset" method="post"><h1>Crie uma nova senha</h1><p>Use pelo menos 8 caracteres. Esta mudança vale apenas para a homologação.</p>
+<label for="newPassword">Nova senha</label><div class="pw"><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"><button class="eye" type="button" aria-controls="newPassword" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div><label for="repeat">Confirmar nova senha</label><div class="pw"><input id="repeat" type="password" required minlength="8" autocomplete="new-password"><button class="eye" type="button" aria-controls="repeat" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
+<button id="save">Salvar nova senha</button></form>
+<pre id="r" role="status" aria-live="polite"></pre>
+<button hidden id="back" type="button" class="link">Voltar ao teste</button>
+</main><script>
 "use strict";
 const $=id=>document.getElementById(id),base="https://ysgftrlqgoifrfjvrhax.supabase.co",pub="sb_publishable_si20IDWW_O2LUsnyzVwT4A_84c9krFo";
 const show=s=>{$("r").textContent=s};
+
+const home="https://dracamilasantiago-blip.github.io/estetizzy-homologacao/";
+const slot="estetizzy.qa.recovery";
+let access="";
+function mask(btn,visible){
+ const input=$(btn.getAttribute("aria-controls"));
+ input.type=visible?"text":"password";
+ btn.setAttribute("aria-pressed",String(visible));
+ btn.title=(visible?"Ocultar":"Mostrar")+" senha";
+ btn.setAttribute("aria-label",btn.title);
+}
+const eyes=document.querySelectorAll(".eye");
+for(const eye of eyes)eye.onclick=()=>mask(eye,eye.getAttribute("aria-pressed")!=="true");
+function clearPasswords(){
+ for(const eye of eyes){mask(eye,false);$(eye.getAttribute("aria-controls")).value=""}
+}
+function view(id,msg=""){
+ clearPasswords();
+ for(const name of ["login","request","reset"])$(name).hidden=name!==id;
+ $("back").hidden=id==="login";show(msg);
+}
+$("forgot").onclick=()=>{$("email").value=$("e").value;view("request");$("email").focus()};
+$("back").onclick=()=>{access="";view("login");$("e").focus()};
+window.addEventListener("pagehide",()=>{clearPasswords();access=""});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)eyes.forEach(b=>mask(b,false))});
+const enc=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+async function auth(path,body,token){
+ if(location.origin+location.pathname!==home)throw Error();
+ const headers={apikey:pub,"Content-Type":"application/json"};
+ if(token)headers.Authorization="Bearer "+token;
+ return fetch(base+"/auth/v1/"+path,{method:token?"PUT":"POST",headers,body:JSON.stringify(body),cache:"no-store",redirect:"error"});
+}
+$("request").onsubmit=async ev=>{
+ ev.preventDefault();$("send").disabled=true;show("Solicitando link…");
+ try{
+ const verifier=enc(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=enc(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+ localStorage.getItem(slot);
+ const res=await auth("recover?redirect_to="+encodeURIComponent(home),{email:$("email").value.trim(),code_challenge:challenge,code_challenge_method:"s256"});
+ if(!res.ok){show(res.status===429?"Aguarde alguns minutos antes de tentar novamente.":"Não foi possível enviar o link. Confira o endereço e tente novamente.");return}
+ localStorage.setItem(slot,verifier);
+ $("e").value=$("email").value.trim();
+ show("Se o e-mail estiver cadastrado, você receberá um link. Abra o mais recente neste navegador. Confira também o spam.");
+ }catch{show("Confira a conexão e permita o armazenamento neste navegador.")}
+ finally{$("send").disabled=false}
+};
+async function recover(){
+ const query=new URLSearchParams(location.search),code=query.get("code");
+ if(!code&&!query.has("error")&&!location.hash)return;
+ history.replaceState(null,"",location.pathname);
+ view("wait","Validando o link…");$("back").hidden=true;
+ try{
+ const verifier=localStorage.getItem(slot);
+ if(!code||!verifier)throw Error();
+ const res=await auth("token?grant_type=pkce",{auth_code:code,code_verifier:verifier});
+ const session=await res.json();
+ if(!res.ok||!session.access_token)throw Error();
+ localStorage.removeItem(slot);
+ access=session.access_token;view("reset");$("newPassword").focus();
+ }catch{view("request","Link inválido ou expirado. Abra o último link no mesmo navegador em que pediu a recuperação ou solicite outro.")}
+}
+$("reset").onsubmit=async ev=>{
+ ev.preventDefault();if(!access)return view("request","Solicite um novo link.");
+ if($("newPassword").value!==$("repeat").value)return show("As senhas não coincidem.");
+ $("save").disabled=$("back").disabled=true;show("Salvando…");
+ try{
+ const res=await auth("user",{password:$("newPassword").value},access);
+ if([401,403].includes(res.status)){access="";return view("request","Link expirado. Solicite outro.")}
+ if(!res.ok)return show("Senha recusada. Escolha uma senha diferente, com letras, números e símbolos.");
+ access="";view("login","Senha atualizada. Entre com a nova senha de homologação.");
+ }catch{show("Não foi possível confirmar a alteração. Confira a conexão.")}
+ finally{$("save").disabled=$("back").disabled=false}
+};
+recover();
 $("f").addEventListener("submit",async ev=>{
 ev.preventDefault();if(location.origin!=="https://dracamilasantiago-blip.github.io"){show("Abra a página HTTPS oficial.");return}
 const key=$("k").value.trim();if(!/^(APP_USR|TEST)-[A-Za-z0-9-]{15,100}$/.test(key)){show("Public Key inválida.");return}
@@ -10,11 +103,12 @@ $("b").disabled=true;let etapa="login";
 try{
 show("Autenticando...");const login=await fetch(base+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify({email:$("e").value.trim(),password:$("p").value})});$("p").value="";
 const session=await login.json();if(!login.ok||!session.access_token)throw Error("HTTP "+login.status);
-etapa="tokenização";show("Gerando token fictício...");if(typeof MercadoPago!=="function")throw Error("SDK indisponível");
+etapa="tokenização";show("Gerando token fictício...");if(!window.MercadoPago)await new Promise((resolve,reject)=>{const sdk=document.createElement("script");sdk.src="https://sdk.mercadopago.com/js/v2";sdk.onload=resolve;sdk.onerror=()=>reject(Error("SDK indisponível"));document.head.append(sdk)});
+if(typeof MercadoPago!=="function")throw Error("SDK indisponível");
 const mp=new MercadoPago(key,{locale:"pt-BR"});const card=await mp.createCardToken({cardNumber:"5480832801033311",cardholderName:"APRO",cardExpirationMonth:"11",cardExpirationYear:"2030",securityCode:"123",identificationType:"CPF",identificationNumber:"12345678909"});
 if(!card||typeof card.id!=="string")throw Error("Token não retornado");
 etapa="autorização";show("Token gerado. Validando no servidor...");
 const res=await fetch(base+"/functions/v1/billing-test-authorize",{method:"POST",headers:{apikey:pub,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({confirmTest:true,cardToken:card.id})});const d=await res.json();show("HTTP "+res.status+"\n"+JSON.stringify({mode:d.mode,providerStatus:d.providerStatus,paymentConfirmed:d.paymentConfirmed,error:d.error,message:d.message,gatewayCode:d.gatewayCode},null,2));
-}catch(err){const codes=Array.isArray(err?.cause)?err.cause.map(x=>String(x.code||"")).filter(x=>/^[\w-]{1,60}$/.test(x)).join(", "):"";show("Falha na etapa: "+etapa+"\n"+(err instanceof Error?err.message:"Solicitação rejeitada")+(codes?"\nCódigo: "+codes:""))}finally{$("p").value="";$("b").disabled=false}
+}catch(err){const codes=Array.isArray(err?.cause)?err.cause.map(x=>String(x.code||"")).filter(x=>/^[\w-]{1,60}$/.test(x)).join(", "):"";show("Falha na etapa: "+etapa+"\n"+(err instanceof Error?err.message:"Solicitação rejeitada")+(codes?"\nCódigo: "+codes:""))}finally{clearPasswords();$("b").disabled=false}
 });
 </script></html>
