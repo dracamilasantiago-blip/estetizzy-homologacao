@@ -12,6 +12,8 @@ body{margin:0;padding:clamp(10px,4vw,42px)}main{padding:clamp(17px,4vw,32px)}h1{
 <form hidden id="request" method="post"><h1>Recuperar senha</h1><p>Informe o e-mail da sua conta de homologação da Estetizzy. Abra o link recebido neste mesmo navegador e dispositivo.</p>
 <label>E-mail de homologação<input type="email" id="email" autocomplete="username" required></label>
 <button id="send">Enviar link de recuperação</button></form>
+<section hidden id="sameTab"><p>Se o link abrir em outro navegador, clique com o botão direito no botão do e-mail mais recente e escolha “Copiar endereço do link”. Cole aqui sem abrir antes.</p>
+<label>Link de recuperação da Estetizzy<input id="link" type="password" autocomplete="off" placeholder="Cole aqui para continuar"></label></section>
 <form hidden id="reset" method="post"><h1>Crie uma nova senha</h1><p>Use pelo menos 8 caracteres. Esta mudança vale apenas para a homologação.</p>
 <label for="newPassword">Nova senha</label><div class="pw"><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"><button class="eye" type="button" aria-controls="newPassword" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div><label for="repeat">Confirmar nova senha</label><div class="pw"><input id="repeat" type="password" required minlength="8" autocomplete="new-password"><button class="eye" type="button" aria-controls="repeat" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
 <button id="save">Salvar nova senha</button></form>
@@ -38,7 +40,7 @@ function clearPasswords(){
  for(const eye of eyes){mask(eye,false);$(eye.getAttribute("aria-controls")).value=""}
 }
 function view(id,msg=""){
- clearPasswords();
+ clearPasswords();$("sameTab").hidden=true;$("link").value="";
  for(const name of ["login","request","reset"])$(name).hidden=name!==id;
  $("back").hidden=id==="login";show(msg);
 }
@@ -56,16 +58,30 @@ async function auth(path,body,token){
 $("request").onsubmit=async ev=>{
  ev.preventDefault();$("send").disabled=true;show("Solicitando link…");
  try{
+ if(Date.now()-Number(localStorage.getItem(slot+".sent")||0)<60000){$("sameTab").hidden=false;show("Aguarde um minuto antes de pedir outro link. Confira a última mensagem.");return}
  const verifier=enc(crypto.getRandomValues(new Uint8Array(48)));
  const challenge=enc(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
- localStorage.getItem(slot);
+ localStorage.setItem(slot+".pending",verifier);
  const res=await auth("recover?redirect_to="+encodeURIComponent(home),{email:$("email").value.trim(),code_challenge:challenge,code_challenge_method:"s256"});
  if(!res.ok){show(res.status===429?"Aguarde alguns minutos antes de tentar novamente.":"Não foi possível enviar o link. Confira o endereço e tente novamente.");return}
  localStorage.setItem(slot,verifier);
+ localStorage.setItem(slot+".sent",String(Date.now()));
+ $("sameTab").hidden=false;
  $("e").value=$("email").value.trim();
  show("Se o e-mail estiver cadastrado, você receberá um link. Abra o mais recente neste navegador. Confira também o spam.");
  }catch{show("Confira a conexão e permita o armazenamento neste navegador.")}
- finally{$("send").disabled=false}
+ finally{$("send").disabled=false;try{localStorage.removeItem(slot+".pending")}catch{}}
+};
+$("link").onpaste=ev=>{
+ ev.preventDefault();
+ try{
+ const url=new URL(ev.clipboardData.getData("text/plain").trim());
+ const params=url.searchParams;
+ if(url.origin!==base||url.pathname!=="/auth/v1/verify"||url.username||url.password||url.hash||
+ params.get("type")!=="recovery"||!params.get("token")||params.get("redirect_to")!==home||
+ [...params.keys()].length!==3)throw Error();
+ location.assign(url.href);
+ }catch{show("Copie o endereço original do botão do e-mail de recuperação da Estetizzy.")}
 };
 async function recover(){
  const query=new URLSearchParams(location.search),code=query.get("code");
@@ -74,13 +90,14 @@ async function recover(){
  view("wait","Validando o link…");$("back").hidden=true;
  try{
  const verifier=localStorage.getItem(slot);
- if(!code||!verifier)throw Error();
+ if(!code)return view("request","Link inválido ou já utilizado. No Gmail, abra a mensagem mais recente no fim da conversa. Use o link uma única vez.");
+ if(!verifier)return view("request","Link inválido neste navegador. Peça outro link e cole o endereço na mesma aba em que fez o pedido.");
  const res=await auth("token?grant_type=pkce",{auth_code:code,code_verifier:verifier});
  const session=await res.json();
- if(!res.ok||!session.access_token)throw Error();
+ if(!res.ok||!session.access_token)return view("request","O código venceu ou não corresponde ao pedido. Solicite apenas um link e use o último e-mail.");
  localStorage.removeItem(slot);
  access=session.access_token;view("reset");$("newPassword").focus();
- }catch{view("request","Link inválido ou expirado. Abra o último link no mesmo navegador em que pediu a recuperação ou solicite outro.")}
+ }catch{view("request","Não foi possível validar o link. Confira a conexão e permita o armazenamento no navegador.")}
 }
 $("reset").onsubmit=async ev=>{
  ev.preventDefault();if(!access)return view("request","Solicite um novo link.");
