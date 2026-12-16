@@ -1,14 +1,13 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Estetizzy IA | Homologação</title><style>body{font:16px system-ui;background:#edf4f0;color:#19483b;padding:24px}main{max-width:480px;margin:auto;background:white;border-radius:20px;padding:26px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px;font:inherit;border:1px solid #aebfb7;border-radius:8px}button{background:#14634d;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4f0;padding:16px}small{color:#596b64}
 body{margin:0;padding:clamp(10px,4vw,42px)}main{padding:clamp(17px,4vw,32px)}h1{font-size:1.65rem;margin:14px 0}p,small{line-height:1.5}button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}.pw{position:relative;margin:6px 0 16px}.pw input{padding-right:54px;margin:0}.eye{position:absolute;right:2px;top:2px;width:46px;height:calc(100% - 4px);background:white;color:#14634d;margin:0;padding:0;display:grid;place-items:center}.eye[aria-pressed=false] .slash{display:none}.link{color:#14634d;background:transparent;text-decoration:underline;padding:8px 0;margin:0 0 8px}#forgot{text-align:right;margin-top:-10px}pre{font:inherit}pre:empty{display:none}:focus-visible{outline:3px solid #b97e27;outline-offset:2px}
 </style><main><small>ESTETIZZY IA • HOMOLOGAÇÃO</small>
-<section id="login"><h1>Autorização fictícia</h1><p>Start — R$ 147,00/mês. Somente ambiente de teste.</p>
+<section id="login"><h1>Assinatura de teste</h1><p>Start — R$ 147,00/mês. Somente ambiente de teste.</p>
 <form id="f" method="post">
-<label>Public Key da aplicação fictícia<input id="k" required autocomplete="off"></label>
 <label>E-mail de homologação<input id="e" required type="email" autocomplete="username"></label>
 <label for="p">Senha de homologação</label><div class="pw"><input id="p" type="password" required autocomplete="current-password"><button class="eye" type="button" aria-controls="p" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
 <button type="button" class="link" id="forgot">Esqueci minha senha</button>
-<button id="b">Autorizar cartão fictício</button></form>
-<small>Use a conta da Estetizzy de homologação. Não informe cartão real, Access Token ou Client Secret. A autorização não confirma o pagamento.</small></section>
+<button id="b">Abrir checkout de teste</button></form>
+<small>Entre com sua conta de homologação da Estetizzy. No Mercado Pago, use somente a conta compradora de teste e um cartão fictício. Se aparecer sua conta pessoal, feche a página.</small></section>
 <form hidden id="request" method="post"><h1>Recuperar senha</h1><p>Informe o e-mail da sua conta de homologação da Estetizzy. Abra o link recebido neste mesmo navegador e dispositivo.</p>
 <label>E-mail de homologação<input type="email" id="email" autocomplete="username" required></label>
 <button id="send">Enviar link de recuperação</button></form>
@@ -114,18 +113,37 @@ $("reset").onsubmit=async ev=>{
 recover();
 $("f").addEventListener("submit",async ev=>{
 ev.preventDefault();if(location.origin!=="https://dracamilasantiago-blip.github.io"){show("Abra a página HTTPS oficial.");return}
-const key=$("k").value.trim();if(!/^(APP_USR|TEST)-[A-Za-z0-9-]{15,100}$/.test(key)){show("Public Key inválida.");return}
-if(!confirm("Confirma a autorização exclusivamente fictícia?"))return;
-$("b").disabled=true;let etapa="login";
+if($("b").disabled)return;
+$("b").disabled=true;
+let etapa="login";
 try{
-show("Autenticando...");const login=await fetch(base+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify({email:$("e").value.trim(),password:$("p").value})});$("p").value="";
-const session=await login.json();if(!login.ok||!session.access_token)throw Error("HTTP "+login.status);
-etapa="tokenização";show("Gerando token fictício...");if(!window.MercadoPago)await new Promise((resolve,reject)=>{const sdk=document.createElement("script");sdk.src="https://sdk.mercadopago.com/js/v2";sdk.onload=resolve;sdk.onerror=()=>reject(Error("SDK indisponível"));document.head.append(sdk)});
-if(typeof MercadoPago!=="function")throw Error("SDK indisponível");
-const mp=new MercadoPago(key,{locale:"pt-BR"});const card=await mp.createCardToken({cardNumber:"5480832801033311",cardholderName:"APRO",cardExpirationMonth:"11",cardExpirationYear:"2030",securityCode:"123",identificationType:"CPF",identificationNumber:"12345678909"});
-if(!card||typeof card.id!=="string")throw Error("Token não retornado");
-etapa="autorização";show("Token gerado. Validando no servidor...");
-const res=await fetch(base+"/functions/v1/billing-test-authorize",{method:"POST",headers:{apikey:pub,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({confirmTest:true,cardToken:card.id})});const d=await res.json();show("HTTP "+res.status+"\n"+JSON.stringify({mode:d.mode,providerStatus:d.providerStatus,paymentConfirmed:d.paymentConfirmed,error:d.error,message:d.message,gatewayCode:d.gatewayCode},null,2));
-}catch(err){const codes=Array.isArray(err?.cause)?err.cause.map(x=>String(x.code||"")).filter(x=>/^[\w-]{1,60}$/.test(x)).join(", "):"";show("Falha na etapa: "+etapa+"\n"+(err instanceof Error?err.message:"Solicitação rejeitada")+(codes?"\nCódigo: "+codes:""))}finally{clearPasswords();$("b").disabled=false}
+ show("Validando seu acesso…");
+ const login=await auth("token?grant_type=password",{email:$("e").value.trim(),password:$("p").value});
+ clearPasswords();
+ const session=await login.json();
+ if(!login.ok||!session.access_token){
+  show(login.status===429?"Aguarde alguns minutos antes de tentar de novo.":"Confira o e-mail e a senha de homologação.");
+  return;
+ }
+ etapa="checkout";
+ show("Consultando a assinatura Start…");
+ const res=await fetch(base+"/functions/v1/billing-test-authorize",{
+  method:"POST",cache:"no-store",redirect:"error",
+  headers:{apikey:pub,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+  body:JSON.stringify({action:"resume"})
+ });
+ const data=await res.json();
+ if(!res.ok){
+  const err=({403:"Use a conta responsável pela homologação.",409:"Confira o estado da assinatura antes de tentar novamente.",502:"Não foi possível consultar o Mercado Pago.",503:"A configuração de teste precisa de revisão."})[res.status]||"Consulta indisponível.";
+  show(err+" HTTP "+res.status+(data.gatewayStatus?" · Mercado Pago "+Number(data.gatewayStatus):""));
+  return;
+ }
+ if(data.mode!=="test"||data.providerStatus!=="pending"||data.paymentConfirmed!==false)throw Error();
+ const link=new URL(data.checkoutUrl);
+ if(link.protocol!=="https:"||!["www.mercadopago.com.br","mercadopago.com.br"].includes(link.hostname)||link.username||link.password||link.port||!link.searchParams.get("preapproval_id")||link.searchParams.getAll("preapproval_id").length!==1)throw Error();
+ show("Abrindo o Mercado Pago…");
+ location.assign(link.href);
+}catch{show("Não foi possível concluir a etapa de "+etapa+". Confira a conexão ou solicite suporte.");}
+finally{clearPasswords();$("b").disabled=false}
 });
 </script></html>
