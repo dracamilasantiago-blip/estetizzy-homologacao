@@ -19,6 +19,12 @@ body{margin:0;padding:clamp(10px,4vw,42px)}main{padding:clamp(17px,4vw,32px)}h1{
 <pre id="r" role="status" aria-live="polite"></pre>
 <button hidden id="back" type="button" class="link">Voltar ao teste</button>
 </main><script>
+const selectedPlan=new URLSearchParams(location.search).get("plano")||"start";
+const planLabels=new Map([["start","Start • R$ 147,00/mês"],["growth","Growth • R$ 297,00/mês"],["ia_pro","IA Pro • R$ 497,00/mês"]]);
+document.querySelector("#login h1").textContent=planLabels.get(selectedPlan)||"Plano inválido";
+if(!planLabels.has(selectedPlan))document.getElementById("b").disabled=true;
+else if(selectedPlan!=="start")document.getElementById("b").textContent="Consultar ou abrir checkout de teste";
+
 "use strict";
 const $=id=>document.getElementById(id),base="https://ysgftrlqgoifrfjvrhax.supabase.co",pub="sb_publishable_si20IDWW_O2LUsnyzVwT4A_84c9krFo";
 const show=s=>{$("r").textContent=s};
@@ -130,7 +136,7 @@ try{
  const res=await fetch(base+"/functions/v1/billing-test-authorize",{
   method:"POST",cache:"no-store",redirect:"error",
   headers:{apikey:pub,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
-  body:JSON.stringify({action:"resume"})
+  body:JSON.stringify({action:"resume",plan:selectedPlan})
  });
  const data=await res.json();
  if(!res.ok){
